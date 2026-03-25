@@ -19,6 +19,7 @@ ENABLE_GPU="OFF"
 PYTHON_EXECUTABLE=""
 NUM_JOBS=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo "4")
 GPU_DETECTED=false
+DEFAULT_GPU_DETECTION=true
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -30,6 +31,12 @@ while [[ $# -gt 0 ]]; do
         --gpu)
             ENABLE_GPU="ON"
             GPU_DETECTED=true
+            shift
+            ;;
+        --cpu)
+            ENABLE_GPU="OFF"
+            GPU_DETECTED=false
+            DEFAULT_GPU_DETECTION=false
             shift
             ;;
         --jobs)
@@ -56,7 +63,7 @@ done
 
 # Auto-detect GPU type and enable if available
 ENABLE_ROCM="OFF"
-if [ "$GPU_DETECTED" = false ]; then
+if [ "$GPU_DETECTED" = false ] && [ "$DEFAULT_GPU_DETECTION" = true ]; then
     echo -e "${YELLOW}Auto-detecting GPU availability...${NC}"
     
     # Check for CUDA (NVIDIA)
@@ -302,4 +309,3 @@ echo ""
 echo "Faiss has been successfully built and installed."
 echo "You can now import faiss in Python:"
 echo "  python3 -c 'import faiss; print(faiss.__version__)'"
-
